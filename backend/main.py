@@ -30,7 +30,7 @@ def load_config(config_path: str = "config.yaml") -> dict[str, Any]:
     return config
 
 
-async def async_main(config: dict) -> None:
+async def async_main(config: dict, *, local_profile: bool = False) -> None:
     """Async main function."""
     # Extract configuration
     arxiv_config = config.get("arxiv", {})
@@ -170,7 +170,11 @@ async def async_main(config: dict) -> None:
     from src.exporter import JSONExporter
 
     exporter = JSONExporter()
-    output_path = Path("../frontend/public/digest.json")
+    if local_profile:
+        output_path = Path.home() / ".local/state/arxivdigest/private/digest.json"
+        output_path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    else:
+        output_path = Path("../frontend/public/digest.json")
     exporter.export(
         pipeline_results=results,
         highlight_info=highlight_info_map,
@@ -213,10 +217,18 @@ def main() -> None:
 
     parser = argparse.ArgumentParser(description="Generate ArXiv digest with three-stage filtering")
     parser.add_argument("--config", default="config.yaml", help="Path to config file")
+    parser.add_argument(
+        "--research-profile", type=Path, help="Local JSON prompt and extra fields (non-public output)"
+    )
     args = parser.parse_args()
 
     # Load configuration
     config = load_config(args.config)
+    if args.research_profile is not None:
+        os.umask(0o077)
+        from research_profile import apply_profile
+
+        apply_profile(config, args.research_profile)
 
     logger.info("=" * 60)
     logger.info("🚀 ArXiv Digest - Three-Stage Filtering Pipeline")
@@ -224,7 +236,7 @@ def main() -> None:
 
     # Run async main
     try:
-        asyncio.run(async_main(config))
+        asyncio.run(async_main(config, local_profile=args.research_profile is not None))
     except KeyboardInterrupt:
         logger.warning("\n⚠️  Interrupted by user")
         sys.exit(1)

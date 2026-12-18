@@ -230,3 +230,11 @@ npm run format  # 使用 Prettier 格式化
 ## 📝 许可证
 
 [GPLv3 License](LICENSE)
+
+## 本地研究配置与数据接口
+
+在 backend 目录中运行 `uv run main.py --research-profile ../examples/research.json` 可以为单次运行指定研究方向和额外评价字段。配置使用 JSON 的 prompt 和 fields，已有同名字段优先。模型调用使用原有的 config.yaml 和凭据。建议把自定义配置保存在忽略列表中的 backend/research.json。
+
+指定该选项时，结果写入 `~/.local/state/arxivdigest/private/digest.json`，不写入站点目录。常规公开工作流仍使用 CONFIG_YAML，生成的公开数据可能包含提示词，请勿在其中放入个人资料或凭据。
+
+站点的 digest.json 提供最近一期，history/index.json 是按时间倒序的归档名列表，history/{归档名}.json 提供指定一期。请按 metadata.timestamp 判断时效。

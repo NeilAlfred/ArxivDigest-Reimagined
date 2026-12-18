@@ -2,8 +2,8 @@ name: Generate Daily Digest
 
 on:
   schedule:
-    # Run at 00:00 AM UTC every day (08:00 AM Beijing Time)
-    - cron: "0 0 * * *"
+    # Run at 00:17 UTC every day (08:17 AM Beijing Time)
+    - cron: "17 0 * * *"
   workflow_dispatch: # Allow manual trigger
 
 # Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
@@ -43,8 +43,11 @@ jobs:
 
       - name: Create config.yaml from GitHub variable
         working-directory: ./backend
+        env:
+          CONFIG_YAML: ${{ vars.CONFIG_YAML }}
         run: |
-          echo "${{ vars.CONFIG_YAML }}" > config.yaml
+          test -n "$CONFIG_YAML"
+          printf '%s\n' "$CONFIG_YAML" > config.yaml
 
       - name: Generate digest
         working-directory: ./backend
@@ -121,7 +124,12 @@ jobs:
         with:
           name: digest-history
           path: frontend/public/
-        continue-on-error: true
+
+      - name: Restore fallback from the latest public archive
+        working-directory: frontend/public
+        run: |
+          latest=$(jq -er '.[0] | select(test("^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}$"))' history/index.json)
+          cp "history/$latest.json" digest.json
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

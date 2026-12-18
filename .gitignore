@@ -170,3 +170,6 @@ backend/config.yaml
 # Generated digest file
 frontend/public/digest.json
 frontend/public/history/
+
+# Local research settings
+/backend/research.json

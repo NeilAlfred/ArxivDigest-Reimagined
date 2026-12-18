@@ -1,0 +1,8 @@
+{
+  "prompt": "Prioritize LLM serving, speculative decoding, MTP, KV cache compression, GPU kernels, distributed training and RL rollout systems. A strong contribution to one area is sufficient. Distinguish evidence from claims, including quality and efficiency tradeoffs. Answer in Chinese.",
+  "fields": {
+    "systems_evidence": "List hardware, workload, baselines and end-to-end results. Flag missing evidence.",
+    "learning_takeaway": "Explain one transferable engineering insight.",
+    "verification_question": "Propose one falsifiable test with controls and a metric."
+  }
+}

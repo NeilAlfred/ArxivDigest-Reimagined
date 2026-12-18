@@ -230,3 +230,9 @@ npm run format  # Format with Prettier
 ## 📝 License
 
 [GPLv3 License](LICENSE)
+
+## Local research profiles and published data
+
+From backend/, run `uv run main.py --research-profile ../examples/research.json` to override the prompt and append stage-three fields. Existing field definitions take precedence. This uses the normal model credentials and writes to `~/.local/state/arxivdigest/private/digest.json` outside Pages. Store local overrides in the ignored backend/research.json. The public workflow still uses CONFIG_YAML and may publish the prompt. Do not include credentials or private information.
+
+Pages exposes digest.json for the latest edition, history/index.json for descending archive names, and history/{name}.json for each archived edition. Check metadata.timestamp for freshness.
